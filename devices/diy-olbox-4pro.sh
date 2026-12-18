@@ -40,13 +40,12 @@ sed -i -e '/^IMG_PREFIX:=/i BUILD_DATE := $(shell date +%Y%m%d)' \
 sed -i '/jcg,q30-pro|\\/a\\'$'\t''olbox,4pro|\\' target/linux/mediatek/filogic/base-files/etc/board.d/02_network
 
 grep -q "define Device/olbox-4pro" target/linux/mediatek/image/filogic.mk || sed -i '/TARGET_DEVICES += cudy_wbr3000uax-v1-ubootmod/ a \
-define Device/olbox-4pro\
+define Device/olbox_4pro\
   DEVICE_VENDOR := OLBOX\
   DEVICE_MODEL := 4Pro\
   DEVICE_VARIANT := v1\
   DEVICE_DTS := mt7981b-olbox-4pro\
   DEVICE_DTS_DIR := ../dts\
-  SUPPORTED_DEVICES += 256MB\
   BLOCKSIZE := 128k\
   PAGESIZE := 2048\
   IMAGE_SIZE := 239104k\
@@ -55,5 +54,5 @@ define Device/olbox-4pro\
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata\
   DEVICE_PACKAGES := kmod-mt7981-firmware mt7981-wo-firmware kmod-usb3\
 endef\
-TARGET_DEVICES += olbox-4pro\
+TARGET_DEVICES += olbox_4pro\
 ' target/linux/mediatek/image/filogic.mk
