@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/dts-v1/;
+#include "mt7981b-olbox-4pro.dtsi"
+
+/ {
+	model = "OLBOX-4PRO (OpenWrt U-Boot layout)";
+	compatible = "olbox,4pro-ubootmod", "mediatek,mt7981";
+};
+
+/* Full-UBI uboot: UBI covers the whole remaining flash up to 0x10000000
+ * with no NMBM management region.  Drop mediatek,nmbm so the kernel MTD
+ * view matches the uboot mtdparts (1996 PEBs); otherwise UBI attach fails
+ * with "not enough PEBs, required 1954, available 1868". */
+&spi_nand {
+	/delete-property/ mediatek,nmbm;
+	/delete-property/ mediatek,bmt-max-ratio;
+	/delete-property/ mediatek,bmt-max-reserved-blocks;
+};
+
+&chosen {
+	bootargs = "root=/dev/fit0 rootwait";
+	rootdisk = <&ubi_rootdisk>;
+};
+
+&partitions {
+	partition@580000 {
+		label = "Config";
+		reg = <0x580000 0x100000>;
+	};
+
+	partition@680000 {
+		compatible = "linux,ubi";
+		label = "ubi";
+		/* Full-UBI layout: 0x680000..0x10000000 = 0xf980000 (1996 PEB) */
+		reg = <0x680000 0xf980000>;
+
+		volumes {
+			ubi_rootdisk: ubi-volume-fit {
+				volname = "fit";
+			};
+		};
+	};
+};
