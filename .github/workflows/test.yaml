@@ -15,6 +15,7 @@ on:
         options:
           - "cudy-tr3000-512M"
           - "olbox-4pro"
+          - "olbox-4pro-ubootmod"
           - "ikuai-q6000-nand"
           - "ikuai-q6000-emmc"
           - "mt7981-other"
@@ -128,6 +129,9 @@ jobs:
             olbox-4pro)
               MATRIX='["olbox-4pro"]'
               ;;
+            olbox-4pro-ubootmod)
+              MATRIX='["olbox-4pro-ubootmod"]'
+              ;;
 
             ikuai-q6000-nand)
               MATRIX='["ikuai-q6000-nand"]'
@@ -146,7 +150,7 @@ jobs:
               ;;
 
             all)
-              MATRIX='["cudy-tr3000-512M","olbox-4pro","ikuai-q6000-nand","ikuai-q6000-emmc","mt7981-other","mt7986-other"]'
+              MATRIX='["cudy-tr3000-512M","olbox-4pro","olbox-4pro-ubootmod","ikuai-q6000-nand","ikuai-q6000-emmc","mt7981-other","mt7986-other"]'
               ;;
 
             *)
@@ -409,6 +413,11 @@ jobs:
               "$GITHUB_WORKSPACE"/devices/diy-olbox-4pro.sh
               ;;
 
+            olbox-4pro-ubootmod)
+              echo "Apply olbox-4pro-ubootmod"
+              "$GITHUB_WORKSPACE"/devices/diy-olbox-4pro.sh
+              ;;  
+          
             ikuai-q6000-nand)
               echo "Apply ikuai-q6000-nand"
               "$GITHUB_WORKSPACE"/devices/diy-ikuai-q6000-nand.sh
@@ -467,6 +476,10 @@ jobs:
             olbox-4pro)
               CONFIG="$GITHUB_WORKSPACE/config/mt7981-olbox-4pro.config"
               ;;
+
+            olbox-4pro-ubootmod)
+              CONFIG="$GITHUB_WORKSPACE/config/mt7981b-olbox-4pro-ubootmod.config"
+              ;;         
 
             ikuai-q6000-nand)
               CONFIG="$GITHUB_WORKSPACE/config/mt7986-ikuai-q6000-nand.config"
