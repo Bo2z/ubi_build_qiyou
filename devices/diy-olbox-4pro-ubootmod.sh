@@ -39,30 +39,35 @@ sed -i -e '/^IMG_PREFIX:=/i BUILD_DATE := $(shell date +%Y%m%d)' \
 #sed -i 's|reg = <0x5c0000 0x4000000>;|reg = <0x5c0000 0x1FA40000>;|' target/linux/mediatek/dts/mt7981b-cudy-tr3000-512mb-v1.dts
 sed -i '/jcg,q30-pro|\\/a\\'$'\t''olbox,4pro|\\' target/linux/mediatek/filogic/base-files/etc/board.d/02_network
 
-grep -q "define Device/olbox-4pro" target/linux/mediatek/image/filogic.mk || sed -i '/TARGET_DEVICES += cudy_wbr3000uax-v1-ubootmod/ a \
-define Device/olbox_4pro-ubootmod\
-  DEVICE_VENDOR := OLBOX\
-  DEVICE_MODEL := 4Pro\
-  DEVICE_VARIANT := v1\
-  DEVICE_DTS := mt7981b-olbox-4pro-ubootmod\
-  DEVICE_DTS_DIR := ../dts\
-  DEVICE_PACKAGES := kmod-mt7981-firmware mt7981-wo-firmware kmod-usb3\
-  UBINIZE_OPTS := -E 5\
-  BLOCKSIZE := 128k\
-  PAGESIZE := 2048\
-  KERNEL_IN_UBI := 1\
-  IMAGE/factory.bin := append-ubi | check-size $$$$(IMAGE_SIZE)\
-  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata\
-  UBOOTENV_IN_UBI := 1\
-  IMAGES := sysupgrade.itb\
-  KERNEL_INITRAMFS_SUFFIX := -recovery.itb\
+target=target/linux/mediatek/image/filogic.mk
+block=$(mktemp)
+trap 'rm -f "$block"' EXIT
+
+cat > "$block" <<'EOF'
+define Device/olbox_4pro-ubootmod
+  DEVICE_VENDOR := OLBOX
+  DEVICE_MODEL := 4Pro
+  DEVICE_VARIANT := (OpenWrt U-Boot layout)
+  DEVICE_DTS := mt7981b-olbox-4pro-ubootmod
+  DEVICE_DTS_DIR := ../dts
+  DEVICE_PACKAGES := kmod-mt7981-firmware mt7981-wo-firmware kmod-usb3
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  KERNEL_IN_UBI := 1
+  UBOOTENV_IN_UBI := 1
+  IMAGES := sysupgrade.itb
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
   KERNEL := kernel-bin | gzip
   KERNEL_INITRAMFS := kernel-bin | lzma | \
-        fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 64k\
+        fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 64k
   IMAGE/sysupgrade.itb := append-kernel | \
-        fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | append-metadata\
-  DEVICE_COMPAT_VERSION := 1.2\
-  DEVICE_COMPAT_MESSAGE := Flash layout changes require bootloader update\
-endef\
-TARGET_DEVICES += olbox_4pro-ubootmod\
-' target/linux/mediatek/image/filogic.mk
+        fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | append-metadata
+endef
+TARGET_DEVICES += olbox_4pro-ubootmod
+EOF
+
+if ! grep -Fq 'define Device/olbox_4pro-ubootmod' "$target"; then
+  sed -i '/^TARGET_DEVICES += cudy_wbr3000uax-v1-ubootmod$/r '"$block" "$target"
+fi
+
