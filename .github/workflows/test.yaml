@@ -32,7 +32,7 @@ on:
         description: "指定源码 Branch"
         required: false
         type: string
-        default: "openwrt-24.10-6.6"
+        default: "openwrt-25.12-flowoffload-mtwifi"
 
       commit:
         description: "指定源码 Commit，留空使用 Branch 最新代码"
